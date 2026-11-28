@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kill Methods Simulator — Driller's · Wait & Weight · Volumétrique</title>
+<meta name="description" content="Simulateur pédagogique des méthodes de contrôle de venue (IWCF Level 3/4) — notation Slimani, FR / AR">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e16;--card:#111827;--card2:#0f1522;--line:#1f2a3d;--txt:#e6ebf5;--mut:#8b97ad;
+  --old:#d89b3c;--kill:#22d3ee;--gas:#f472b6;--pt:#60a5fa;--pa:#fb923c;--ok:#34d399;--bad:#f87171;--acc:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:14px 14px 60px;max-width:1100px;margin:auto}
+.ar{font-family:Tajawal,'Noto Kufi Arabic',sans-serif;direction:rtl;text-align:right;color:#c9d3e6;font-size:15px;line-height:1.7}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+header{display:flex;flex-direction:column;gap:4px;margin:6px 0 14px}
+header h1{font-size:21px;font-weight:800;letter-spacing:-.02em}
+header h1 span{background:linear-gradient(90deg,var(--kill),var(--acc));-webkit-background-clip:text;color:transparent}
+header p{color:var(--mut);font-size:13px}
+.disc{font-size:11.5px;color:var(--mut);border:1px dashed var(--line);border-radius:10px;padding:7px 10px;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card2);padding:5px;border-radius:14px;border:1px solid var(--line);position:sticky;top:6px;z-index:5}
+.tabs button{background:none;border:0;color:var(--mut);font:600 13px Inter;padding:10px 4px;border-radius:10px;cursor:pointer}
+.tabs button small{display:block;font:500 12px Tajawal;opacity:.8}
+.tabs button.on{background:linear-gradient(135deg,#1e293b,#172036);color:var(--txt);box-shadow:inset 0 0 0 1px #334155}
+.grid{display:grid;gap:12px;margin-top:12px}
+@media(min-width:860px){.grid.main{grid-template-columns:300px 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
+.card h3 .ar{font-size:13px;text-transform:none;letter-spacing:0;color:var(--mut)}
+.stage{display:grid;grid-template-columns:42% 1fr;gap:10px;align-items:start}
+@media(min-width:760px){.stage{grid-template-columns:300px 1fr}}
+#well{width:100%;height:auto;display:block}
+.ctrlcard{position:sticky;top:74px;z-index:4;padding:10px 12px}
+.gauges{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:760px){.gauges{grid-template-columns:repeat(2,1fr)}}
+.g{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.g .l{font-size:11px;color:var(--mut);display:flex;flex-direction:column;gap:1px}
+.g .l .ar{text-align:left;direction:rtl;font-size:11.5px!important}
+.g .v{font:700 22px 'JetBrains Mono',ui-monospace,monospace;margin-top:2px}
+.g .u{font-size:12px;color:var(--mut);margin-left:3px}
+.bar{height:7px;border-radius:9px;background:#1e293b;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .15s}
+.phase{border-left:3px solid var(--acc);padding:2px 0 2px 12px}
+.phase .t{font-weight:700;font-size:15px;margin-bottom:6px}
+.phase .fr{font-size:14px;line-height:1.6;color:#d6deec}
+.phase .ar{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:#1e293b;border:1px solid #334155;color:var(--txt);font:600 14px Inter;padding:10px 14px;border-radius:11px;cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,#0891b2,#7c3aed);border:0}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--kill)}
+select{background:#1e293b;color:var(--txt);border:1px solid #334155;border-radius:10px;padding:9px;font:600 13px Inter}
+canvas{width:100%;height:240px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}
+.legend b{display:inline-block;width:14px;height:3px;border-radius:3px;margin-right:5px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+td.n{font-family:'JetBrains Mono',ui-monospace,monospace;text-align:right;white-space:nowrap}
+.f{color:var(--mut);font-size:12px}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:700px){.form{grid-template-columns:repeat(4,1fr)}}
+.form label{font-size:11.5px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.form input{background:var(--card2);border:1px solid #334155;color:var(--txt);border-radius:9px;padding:9px;font:600 14px 'JetBrains Mono',ui-monospace,monospace;width:100%}
+details summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none}
+details summary::after{content:' ▾';color:var(--mut)}
+.warn{color:var(--bad);font-weight:700}
+.cmp td:first-child{color:var(--mut)}
+footer{color:var(--mut);font-size:11.5px;text-align:center;margin-top:20px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kill Methods <span>Simulator</span></h1>
+  <p>Driller's Method · Wait &amp; Weight · Méthode Volumétrique — notation Slimani (bar, m, l, kg/l)</p>
+  <p class="ar">محاكي تعليمي لطرق قتل البئر: طريقة الحفّار، طريقة الانتظار والتثقيل، والطريقة الحجمية</p>
+</header>
+<div class="disc">⚠️ Outil pédagogique, données fictives, modèle simplifié (puits vertical, pertes de charge annulaires et gradient du gaz négligés, gaz idéal à température constante). Sur chantier, la procédure approuvée du chantier fait foi. — أداة تعليمية فقط، ليست إجراءً لبئر حقيقي.</div>
+
+<nav class="tabs" id="tabs">
+  <button data-m="driller" class="on">Driller's<small>طريقة الحفّار</small></button>
+  <button data-m="ww">Wait &amp; Weight<small>انتظر وثقّل</small></button>
+  <button data-m="vol">Volumétrique<small>الطريقة الحجمية</small></button>
+</nav>
+
+<div class="grid">
+  <div class="card">
+    <div class="stage">
+      <div><svg id="well" viewBox="0 0 260 620"></svg>
+        <div class="legend"><span><b style="background:var(--old)"></b>d1</span><span><b style="background:var(--kill)"></b>d2</span><span><b style="background:var(--gas)"></b>Gaz</span></div></div>
+      <div class="gauges" id="gauges"></div>
+    </div>
+  </div>
+  <div class="card ctrlcard">
+    <div class="ctrl">
+      <button class="btn pri" id="play">▶ Lecture</button>
+      <button class="btn" id="reset">↺</button>
+      <select id="speed"><option value="0.5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option><option value="4">×4</option></select>
+      <input type="range" id="scrub" min="0" max="1000" value="0">
+    </div>
+    <div class="ctrl" style="margin-top:8px">
+      <button class="btn" id="voice">🔇 Voix off</button>
+      <select id="vlang"><option value="ar">العربية</option><option value="fr">Français</option><option value="both" selected>FR + عربي</option></select>
+      <button class="btn" id="repeat" title="Réécouter">🔁</button>
+      <label class="f" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="vwait" checked> attendre la fin de la voix</label>
+    </div>
+    <div class="f mono" id="pos" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><div class="phase" id="phase"></div></div>
+  <div class="card">
+    <h3><span id="chartTitle">Pressions</span><span class="ar">منحنى الضغوط</span></h3>
+    <canvas id="chart"></canvas>
+    <div class="legend" id="chartLegend"></div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card" id="sheet"></div>
+  <div class="card" id="extra"></div>
+  <div class="card">
+    <details>
+      <summary>⚙️ Données du puits (modifiables) — <span class="ar" style="display:inline">معطيات البئر</span></summary>
+      <div class="form" id="form" style="margin-top:12px"></div>
+      <button class="btn pri" id="apply" style="margin-top:12px;width:100%">Recalculer / إعادة الحساب</button>
+    </details>
+  </div>
+  <div class="card">
+    <h3>Comparaison des méthodes <span class="ar">مقارنة الطرق</span></h3>
+    <table class="cmp" id="cmp"></table>
+  </div>
+</div>
+
+<footer>Kill Methods Simulator · usage pédagogique IWCF L3/L4 · Formules : Slimani, « Certification IWCF Well Control Level 3 &amp; 4 »<br>Pt = SIDPP · Pa = SICP · Pc = SCR · PR1 = ICP · PRr = FCP · Padm = MAASP</footer>
+
+<script>
+"use strict";
+/* ---------- Données par défaut (fictives) ---------- */
+const DEF={Z:3000,Zs:2000,d1:1.20,dfrac:1.65,Pt1:30,V0:3000,Ca:24,Ci:9.26,q:18,Pc:40,v:300,Ps:5,Pw:5};
+const FIELDS=[
+ ["Z","Profondeur verticale Z (m)"],["Zs","Profondeur sabot (m)"],["d1","Densité boue d1 (kg/l)"],["dfrac","d fracturation sabot (kg/l)"],
+ ["Pt1","Pt1 = SIDPP (bar)"],["V0","Gain bassin (l)"],["Ca","Capacité annulaire (l/m)"],["Ci","Capacité intérieure garniture (l/m)"],
+ ["q","Débit pompe (l/coup)"],["Pc","Pc = SCR (bar)"],["v","Migration gaz (m/h)"],["Ps","Marge sécurité Ps (bar)"],["Pw","Marge travail Pw (bar)"]
+];
+let P={...DEF},K={},S=[],method="driller",pos=0,playing=false,last=0;
+const $=s=>document.querySelector(s);
+const f0=x=>Math.round(x).toLocaleString("fr-FR"),f1=x=>(Math.round(x*10)/10).toFixed(1),f2=x=>x.toFixed(2),f3=x=>x.toFixed(3);
+
+/* ---------- Calculs kill sheet (notation Slimani) ---------- */
+function compute(){
+  K.Pf=P.Pt1+P.Z*P.d1/10.2;               // pression de formation
+  K.d2=P.d1+P.Pt1*10.2/P.Z;               // densité de contrôle
+  K.d2r=Math.ceil(K.d2*100)/100;
+  K.PR1=P.Pc+P.Pt1;                       // ICP
+  K.PRr=P.Pc*K.d2/P.d1;                   // FCP
+  K.Vi=P.Z*P.Ci; K.Va=P.Z*P.Ca;
+  K.Si=K.Vi/P.q; K.Sa=K.Va/P.q;
+  K.Lg0=P.V0/P.Ca;
+  K.Pa1=K.Pf-(P.Z-K.Lg0)*P.d1/10.2;       // SICP cohérente avec le gain
+  K.Pfrac=P.dfrac*P.Zs/10.2;
+  K.Padm=(P.dfrac-P.d1)*P.Zs/10.2;        // MAASP
+  K.dV=P.Pw*P.Ca*10.2/P.d1;               // volume à purger par cycle
+}
+/* hydrostatique d'une liste de segments entre profondeurs a et b */
+function hyd(segs,a,b){let h=0;for(const s of segs){const t=Math.max(a,s.t),u=Math.min(b,s.b);if(u>t&&s.d>0)h+=(u-t)*s.d/10.2;}return h;}
+
+/* Annulaire en circulation : gaz poussé par Vp (l), boue d2 sur h2 (m) au fond, BHP = Pf */
+function annulus(Vp,h2){
+  const Z=P.Z,d1=P.d1,d2=K.d2,kt=Math.max(0,Z-h2);let yb=Z-Vp/P.Ca,yt=null,segs,Pa,gas=false;
+  const below=y=>((Z-Math.max(y,kt))*d2+Math.max(0,kt-y)*d1)/10.2;
+  if(yb<=0){segs=[{t:0,b:kt,d:d1},{t:kt,b:Z,d:d2}];Pa=K.Pf-below(0);yb=null;}
+  else{gas=true;const Pg=K.Pf-below(yb);const Lg=P.V0*K.Pf/Pg/P.Ca;yt=Math.max(0,yb-Lg);
+    Pa=Pg-yt*d1/10.2;segs=[{t:0,b:yt,d:d1},{t:yt,b:yb,d:0},{t:yb,b:kt,d:d1},{t:kt,b:Z,d:d2}];}
+  return{Pa,yt,yb,gas,segs,Psh:Pa+hyd(segs,0,P.Zs),kt};
+}
+function pt(o){return o}
+
+/* ---------- Construction des séries ---------- */
+function buildDriller(){
+  const out=[],N=320,T1=K.Si+K.Sa;let x=0;
+  for(let i=0;i<=N;i++){const s=T1*i/N,a=annulus(s*P.q,0);
+    out.push({x:s,st:s,Pt:K.PR1,Pa:a.Pa,Psh:a.Psh,yt:a.yt,yb:a.yb,gas:a.gas,f:0,kt:P.Z,circ:1,
+      ph:a.gas?(a.yt>0?"c1":"gs"):"go",BHP:K.Pf});}
+  x=T1;const G=T1*0.08;
+  for(let i=1;i<=20;i++){const a=annulus(1e12,0);out.push({x:x+G*i/20,st:null,Pt:P.Pt1,Pa:P.Pt1,Psh:a.Psh,yt:null,yb:null,gas:false,f:0,kt:P.Z,circ:0,ph:"sh",BHP:K.Pf});}
+  x+=G;
+  for(let i=0;i<=N;i++){const s=T1*i/N,Vp=s*P.q,f=Math.min(1,Vp/K.Vi),h2=Math.max(0,Vp-K.Vi)/P.Ca;let Pt,a;
+    if(f<1){a=annulus(1e12,0);Pt=K.Pf-P.Z*(P.d1+(K.d2-P.d1)*f)/10.2+P.Pc*(1+(K.d2/P.d1-1)*f);}
+    else{a=annulus(1e12,Math.min(P.Z,h2));Pt=K.PRr;}
+    out.push({x:x+s,st:s,Pt,Pa:Math.max(0,a.Pa),Psh:a.Psh,yt:null,yb:null,gas:false,f,kt:a.kt,circ:2,ph:f<1?"c2a":"c2b",BHP:K.Pf});}
+  out.push({...out[out.length-1],x:x+T1*1.03,Pt:0,Pa:0,ph:"end",st:null});
+  return out;
+}
+function buildWW(){
+  const out=[],N=480,T=K.Si+K.Sa;
+  for(let i=0;i<=N;i++){const s=T*i/N,Vp=s*P.q,f=Math.min(1,Vp/K.Vi),h2=Math.min(P.Z,Math.max(0,Vp-K.Vi)/P.Ca);
+    const a=annulus(Vp,h2),Pt=f<1?K.PR1-(K.PR1-K.PRr)*f:K.PRr;
+    let ph=f<1?"a":(a.gas?(a.yt>0?"b":"gs"):"go");
+    out.push({x:s,st:s,Pt,Pa:Math.max(0,a.Pa),Psh:a.Psh,yt:a.yt,yb:a.yb,gas:a.gas,f,kt:a.kt,circ:1,ph,BHP:K.Pf});}
+  out.push({...out[out.length-1],x:T*1.04,Pt:0,Pa:0,ph:"end",st:null});
+  return out;
+}
+function buildVol(){
+  const out=[],Z=P.Z,d1=P.d1,dt=0.5;let Lb=0,Vb=0,mode="r1",target=K.Pa1+P.Ps+P.Pw,c0=0,cyc=0;
+  const st=V=>{const Lg=(P.V0+V)/P.Ca,Pg=K.Pf*P.V0/(P.V0+V),yb=Z-Lb,yt=yb-Lg,Pa=Pg-yt*d1/10.2;
+    const BHP=Pg+Lb*d1/10.2;const segs=[{t:0,b:Math.max(0,yt),d:d1},{t:Math.max(0,yt),b:yb,d:0},{t:yb,b:Z,d:d1}];
+    return{Pa,BHP,yt,yb,Psh:Pa+hyd(segs,0,P.Zs)}};
+  for(let t=0;t<60*48;t+=dt){
+    let s=st(Vb);
+    if(mode!=="bl"&&s.Pa>=target){mode="bl";c0=Vb;}
+    if(mode==="bl"){let lo=Vb,hi=Math.max(Vb,Math.min(Vb+60000,(Z-Lb)*P.Ca-P.V0-1));for(let k=0;k<50;k++){const m=(lo+hi)/2;if(st(m).Pa>target)lo=m;else hi=m;}
+      Vb=lo;if(Vb-c0>=K.dV){Vb=c0+K.dV;mode="r";target+=P.Pw;cyc++;}s=st(Vb);}
+    if(t%1===0||s.yt<=0)out.push({x:t/60,Pt:null,Pa:s.Pa,BHP:s.BHP,Psh:s.Psh,yt:Math.max(0,s.yt),yb:s.yb,gas:true,Vb,cyc,target,ph:s.yt<=0?"gs":mode});
+    if(s.yt<=0)break;
+    Lb+=P.v*dt/60;
+  }
+  return out;
+}
+function build(){compute();S=method==="driller"?buildDriller():method==="ww"?buildWW():buildVol();pos=0;drawAll();sheet();}
+
+/* ---------- Textes de phases FR / AR ---------- */
+function txt(p){
+  const b=x=>`<b class="mono">${f1(x)} bar</b>`;
+  const T={
+   driller:{
+    c1:["1ère circulation — boue d1","Monter la pompe à Pc en gardant Pa = Pa1 constante, puis maintenir <b>Pt = PR1 = Pc + Pt1 = "+b(K.PR1)+"</b> constante à la duse. Pa augmente : le gaz remonte et se détend (Boyle). On ne pilote pas sur Pa.","الدورة الأولى بالطين القديم d1: نثبّت ضغط أنابيب الحفر Pt = PR1. ضغط الفراغ الحلقي Pa يرتفع لأن الغاز يصعد ويتمدد. لا نتحكم في Pa بل في Pt."],
+    gs:["Gaz en surface — duse","Le gaz arrive à la duse : Pa est maximale puis chute vite. Ouvrir/fermer la duse rapidement pour garder Pt = "+b(K.PR1)+". Dégazeur en service.","وصول الغاز إلى السطح: Pa في أقصاه ثم ينخفض بسرعة. يجب ضبط الـ choke بسرعة للحفاظ على Pt ثابتاً."],
+    go:["Gaz évacué — fin de la 1ère circulation","L'annulaire est plein de boue d1 : Pa revient vers Pt1 = "+b(P.Pt1)+". On termine la circulation complète.","تم إخراج الغاز: الفراغ الحلقي ممتلئ بطين d1، فيعود Pa نحو Pt1."],
+    sh:["Arrêt et fermeture — alourdissement","Réduire la pompe en gardant Pa constante, fermer. <b>Pt = Pa = Pt1</b> prouve que l'annulaire est propre. Alourdir les bacs à d2 = <b class='mono'>"+f3(K.d2)+" kg/l</b>.","إيقاف المضخة وغلق البئر: تساوي Pt و Pa مع Pt1 دليل على نظافة الفراغ الحلقي. نثقّل الطين إلى d2."],
+    c2a:["2ème circulation — d2 dans la garniture","Maintenir <b>Pa = Pt1 = "+b(P.Pt1)+"</b> constante pendant le remplissage de la garniture ("+f0(K.Si)+" coups). Pt baisse d'elle-même de PR1 à PRr.","الدورة الثانية: الطين الثقيل ينزل داخل الأنابيب. نثبّت Pa = Pt1، و Pt ينخفض وحده من PR1 إلى PRr."],
+    c2b:["2ème circulation — d2 dans l'annulaire","d2 à l'outil : basculer et maintenir <b>Pt = PRr = "+b(K.PRr)+"</b> jusqu'au retour de d2 en surface. Pa décroît jusqu'à 0.","وصل d2 إلى رأس الحفر: نثبّت Pt = PRr حتى يعود الطين الثقيل إلى السطح، و Pa ينخفض إلى الصفر."],
+    end:["Puits contrôlé","Arrêter la pompe, vérifier Pt = Pa = 0, flow check, ouvrir avec précaution.","تمت السيطرة على البئر: Pt = Pa = 0، اختبار التدفق ثم الفتح بحذر."]},
+   ww:{
+    a:["d2 dans la garniture — programme de Pt","Monter la pompe à Pc en gardant Pa = Pa1. Puis Pt suit le <b>programme de décroissance</b> de PR1 = "+b(K.PR1)+" à PRr = "+b(K.PRr)+" sur "+f0(K.Si)+" coups (tableau ci-dessous). Le gaz est déjà en train de monter.","نضخ الطين الثقيل مباشرة: داخل الأنابيب يتبع Pt جدول التناقص من PR1 إلى PRr حسب عدد الضربات. الغاز يبدأ بالصعود في نفس الوقت."],
+    b:["d2 dans l'annulaire — Pt = PRr","Maintenir <b>Pt = PRr = "+b(K.PRr)+"</b>. Pa monte (détente du gaz) mais moins qu'en Driller's car d2 alourdit déjà l'annulaire sous le gaz.","نثبّت Pt = PRr. يرتفع Pa بسبب تمدد الغاز لكن أقل من طريقة الحفّار لأن الطين الثقيل تحت الغاز."],
+    gs:["Gaz en surface","Pa maximale puis chute rapide. Réagir vite à la duse pour tenir Pt = "+b(K.PRr)+".","وصول الغاز إلى السطح: تحكّم سريع في الـ choke للحفاظ على Pt."],
+    go:["Gaz évacué","Il reste de la boue d1 au-dessus de d2 dans l'annulaire : Pa continue de diminuer jusqu'à 0 quand d2 arrive en surface.","خرج الغاز، و Pa يستمر في الانخفاض حتى وصول d2 إلى السطح."],
+    end:["Puits contrôlé en une seule circulation","Arrêter, vérifier Pt = Pa = 0, flow check.","تمت السيطرة بدورة واحدة فقط."]},
+   vol:{
+    r1:["Fermé — attente (Ps + Pw)","Pas de circulation possible (garniture hors fond / buses bouchées). Le gaz migre à "+P.v+" m/h sans se détendre : Pa et BHP montent. Laisser Pa monter de <b>Ps + Pw</b> jusqu'à "+b(K.Pa1+P.Ps+P.Pw)+".","لا يمكن التدوير: الغاز يهاجر دون تمدد فيرتفع Pa وضغط القاع. نترك Pa يرتفع بمقدار Ps + Pw."],
+    bl:["Purge à Pa constante","Purger de la boue à la duse en gardant <b>Pa constante</b> jusqu'à ΔV = <b class='mono'>"+f0(K.dV)+" l</b> (= Pw × Ca × 10.2 / d1). Le gaz se détend, BHP redescend de Pw.","نصرّف الطين من الـ choke مع تثبيت Pa حتى حجم ΔV. يتمدد الغاز وينخفض ضغط القاع بمقدار Pw."],
+    r:["Fermé — Pa remonte de Pw","Fermer la duse : la migration fait remonter Pa de <b>Pw = "+b(P.Pw)+"</b>, nouveau palier. Puis nouveau cycle de purge.","نغلق الـ choke: يرتفع Pa بمقدار Pw ثم نعيد دورة التصريف."],
+    gs:["Gaz en tête — fin de la phase volumétrique","Le gaz atteint la tête de puits. Passer au <b>Lubricate &amp; Bleed</b> (injecter de la boue, attendre, purger du gaz) avant de circuler/stripper.","وصل الغاز إلى رأس البئر: ننتقل إلى طريقة Lubricate & Bleed."]}
+  };
+  return (T[method][p.ph]||T[method].end||["","",""]);
+}
+
+/* ---------- Dessin du puits ---------- */
+function drawWell(p){
+  const Z=P.Z,top=50,H=540,y=d=>top+d/Z*H,X0=60,X1=200,s0=118,s1=142;
+  const vol=method==="vol",strEnd=vol?Z*0.35:Z;
+  let g=`<defs><pattern id="bub" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#f472b6" opacity=".55"/><circle cx="4" cy="4" r="2.2" fill="#fff" opacity=".7"/><circle cx="10" cy="10" r="1.6" fill="#fff" opacity=".6"/></pattern></defs>`;
+  // terrain
+  g+=`<rect x="0" y="${top}" width="260" height="${H}" fill="#0d1320"/>`;
+  // annulaire : boue
+  const ann=(t,b,c)=>{if(b<=t)return"";return`<rect x="${X0}" y="${y(t)}" width="${X1-X0}" height="${y(b)-y(t)}" fill="${c}"/>`};
+  const kt=p.kt??Z; g+=ann(0,Z,"var(--old)"); g+=ann(kt,Z,"var(--kill)");
+  if(p.gas&&p.yb!=null){g+=ann(p.yt,p.yb,"url(#bub)");}
+  // garniture
+  g+=`<rect x="${s0-4}" y="${y(0)}" width="${s1-s0+8}" height="${y(strEnd)-y(0)}" fill="#64748b"/>`;
+  const fk=p.f||0; g+=`<rect x="${s0}" y="${y(0)}" width="${s1-s0}" height="${y(strEnd)-y(0)}" fill="var(--old)"/>`;
+  if(fk>0)g+=`<rect x="${s0}" y="${y(0)}" width="${s1-s0}" height="${y(strEnd*fk)-y(0)}" fill="var(--kill)"/>`;
+  if(!vol)g+=`<path d="M${s0-6} ${y(Z)-2} h${s1-s0+12} l-6 8 h${-(s1-s0)} z" fill="#94a3b8"/>`;
+  else g+=`<text x="${s1+4}" y="${y(strEnd)+16}" fill="#94a3b8" font-size="13" font-family="Inter">hors fond</text>`;
+  // tubage + sabot
+  g+=`<rect x="${X0-6}" y="${y(0)}" width="6" height="${y(P.Zs)-y(0)}" fill="#475569"/><rect x="${X1}" y="${y(0)}" width="6" height="${y(P.Zs)-y(0)}" fill="#475569"/>`;
+  g+=`<path d="M${X0-6} ${y(P.Zs)} l-8 0 l8 -10z M${X1+6} ${y(P.Zs)} l8 0 l-8 -10z" fill="#94a3b8"/>`;
+  g+=`<text x="4" y="${y(P.Zs)+14}" fill="#cbd5e1" font-size="14" font-family="Inter">sabot ${P.Zs} m</text>`;
+  g+=`<text x="4" y="${y(Z)-4}" fill="#cbd5e1" font-size="14" font-family="Inter">Z ${Z} m</text>`;
+  // découvert
+  g+=`<line x1="${X0}" y1="${y(P.Zs)}" x2="${X0}" y2="${y(Z)}" stroke="#334155" stroke-dasharray="3 3"/><line x1="${X1}" y1="${y(P.Zs)}" x2="${X1}" y2="${y(Z)}" stroke="#334155" stroke-dasharray="3 3"/>`;
+  // BOP + duse
+  g+=`<rect x="${X0-12}" y="${top-26}" width="${X1-X0+24}" height="24" rx="4" fill="#1e293b" stroke="#475569"/><text x="130" y="${top-10}" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700" font-family="Inter">BOP</text>`;
+  g+=`<path d="M${X1+12} ${top-14} H250 V8" stroke="#475569" stroke-width="5" fill="none"/>`;
+  const venting=p.gas&&p.yt<=0.5;
+  g+=`<circle cx="250" cy="${top-14}" r="7" fill="${venting?'var(--gas)':'#334155'}"/><text x="236" y="${top-28}" fill="#8b97ad" font-size="9" font-family="Inter">duse</text>`;
+  // jauges
+  const lab=(x,t,v,c)=>`<text x="${x}" y="14" fill="${c}" font-size="15" font-weight="700" font-family="JetBrains Mono, monospace">${t} ${v}</text>`;
+  if(p.Pt!=null)g+=lab(6,"Pt",f1(p.Pt),"#60a5fa");
+  g+=lab(120,"Pa",f1(p.Pa),"#fb923c");
+  $("#well").innerHTML=g;
+}
+
+/* ---------- Jauges ---------- */
+function gauges(p){
+  const over=p.Psh>K.Pfrac,pct=Math.min(100,p.Psh/K.Pfrac*100);
+  let h="";
+  if(method!=="vol")h+=G("Pt — tiges","ضغط الأنابيب",f1(p.Pt),"bar","var(--pt)");
+  else h+=G("BHP − Pf","هامش ضغط القاع",f1(p.BHP-K.Pf),"bar","var(--acc)");
+  h+=G("Pa — annulaire","ضغط الحلقي",f1(p.Pa),"bar","var(--pa)");
+  h+=`<div class="g"><div class="l"><span>P sabot / P frac</span><span class="ar">ضغط الكعب</span></div><div class="v mono ${over?'warn':''}">${f1(p.Psh)}<span class="u">/ ${f1(K.Pfrac)} bar</span></div><div class="bar"><i style="width:${pct}%;background:${over?'var(--bad)':pct>90?'#fbbf24':'var(--ok)'}"></i></div></div>`;
+  if(method!=="vol")h+=G(p.circ===0?"Arrêt":"Coups (circ. "+(p.circ||"")+")","عدد الضربات",p.st==null?"—":f0(p.st),"cps","var(--txt)");
+  else h+=G("Volume purgé (cycle "+(p.cyc+1)+")","الحجم المصرّف",f0(p.Vb),"l","var(--txt)");
+  $("#gauges").innerHTML=h;
+  function G(l,a,v,u,c){return`<div class="g"><div class="l"><span>${l}</span><span class="ar" style="font-size:12px">${a}</span></div><div class="v" style="color:${c}">${v}<span class="u">${u}</span></div></div>`}
+}
+
+/* ---------- Graphique ---------- */
+function chart(i){
+  const c=$("#chart"),dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;
+  const x=c.getContext("2d");x.scale(dpr,dpr);x.clearRect(0,0,W,H);
+  const vol=method==="vol",L=38,R=10,T=10,B=24;
+  const keys=vol?[["Pa","#fb923c"],["mg","#a78bfa"]]:[["Pt","#60a5fa"],["Pa","#fb923c"]];
+  const val=(p,k)=>k==="mg"?p.BHP-K.Pf:p[k];
+  let mx=0;for(const p of S)for(const[k]of keys){const v=val(p,k);if(v!=null)mx=Math.max(mx,v)}
+  mx=Math.ceil(mx*1.12/10)*10;const xmax=S[S.length-1].x;
+  const X=v=>L+v/xmax*(W-L-R),Y=v=>T+(1-v/mx)*(H-T-B);
+  x.font="10px Inter";x.fillStyle="#8b97ad";x.strokeStyle="#1f2a3d";x.lineWidth=1;
+  for(let k=0;k<=5;k++){const v=mx*k/5;x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-R,Y(v));x.stroke();x.fillText(Math.round(v),4,Y(v)+3);}
+  x.fillText(vol?"temps (h)":"coups cumulés",W-80,H-6);
+  for(let k=0;k<=4;k++){const v=xmax*k/4;x.fillText(vol?f1(v):f0(v),X(v)-10,H-8);}
+  for(const[k,col]of keys){x.strokeStyle=col;x.lineWidth=2.2;x.beginPath();let st=false;
+    S.forEach(p=>{const v=val(p,k);if(v==null)return;st?x.lineTo(X(p.x),Y(v)):x.moveTo(X(p.x),Y(v));st=true});x.stroke();}
+  const p=S[i];x.strokeStyle="#e6ebf5";x.setLineDash([4,4]);x.beginPath();x.moveTo(X(p.x),T);x.lineTo(X(p.x),H-B);x.stroke();x.setLineDash([]);
+  for(const[k,col]of keys){const v=val(p,k);if(v==null)continue;x.fillStyle=col;x.beginPath();x.arc(X(p.x),Y(v),4.5,0,7);x.fill();}
+  $("#chartLegend").innerHTML=keys.map(([k,c])=>`<span><b style="background:${c}"></b>${k==="Pt"?"Pt (tiges)":k==="Pa"?"Pa (annulaire)":"BHP − Pf (marge au fond)"}</span>`).join("");
+  $("#chartTitle").textContent=vol?"Pa et marge au fond vs temps":"Pt et Pa vs coups";
+}
+
+function drawAll(){
+  const i=Math.min(S.length-1,Math.round(pos));const p=S[i];
+  drawWell(p);gauges(p);chart(i);
+  const t=txt(p);const key=method+p.ph;if(key!==lastKey){lastKey=key;if(voiceOn&&playing)speak(t);}
+  $("#phase").innerHTML=`<div class="t">${t[0]}</div><div class="fr">${t[1]}</div><div class="ar">${t[2]}</div>`;
+  $("#scrub").value=Math.round(pos/(S.length-1)*1000);
+  $("#pos").textContent=method==="vol"?`t = ${f1(p.x)} h · sommet du gaz à ${f0(p.yt)} m`:(p.gas?`gaz : ${f0(p.yt)} – ${f0(p.yb)} m`:"pas de gaz dans le puits");
+}
+
+/* ---------- Kill sheet & extras ---------- */
+function sheet(){
+  const r=(a,b,c,d)=>`<tr><td>${a}<div class="f">${b}</div></td><td class="n">${c}</td><td class="f">${d||""}</td></tr>`;
+  let h=`<h3>Kill sheet — notation Slimani <span class="ar">ورقة القتل</span></h3><table>
+  <tr><th>Paramètre</th><th style="text-align:right">Valeur</th><th>Formule</th></tr>
+  ${r("Pf — pression de formation","Formation pressure",f1(K.Pf)+" bar","Pt1 + Z × d1 / 10.2")}
+  ${r("Pa1 — SICP","cohérente avec le gain",f1(K.Pa1)+" bar","Pf − (Z − V0/Ca) × d1 / 10.2")}
+  ${r("d2 — densité de contrôle","Kill mud weight",f3(K.d2)+" kg/l","d1 + Pt1 × 10.2 / Z  (terrain : "+f2(K.d2r)+")")}
+  ${r("PR1 — ICP","Initial circulating pressure",f1(K.PR1)+" bar","Pc + Pt1")}
+  ${r("PRr — FCP","Final circulating pressure",f1(K.PRr)+" bar","Pc × d2 / d1")}
+  ${r("Padm — MAASP","avec boue d1",f1(K.Padm)+" bar","(dfrac − d1) × Zs / 10.2")}
+  ${r("Coups surface → outil","Surface to bit",f0(K.Si)+" cps","Z × Ci / q")}
+  ${r("Coups outil → surface","Bit to surface",f0(K.Sa)+" cps","Z × Ca / q")}
+  ${method==="vol"?r("ΔV par cycle","Volume to bleed",f0(K.dV)+" l","Pw × Ca × 10.2 / d1"):""}
+  </table>`;
+  $("#sheet").innerHTML=h;
+  let e="";
+  if(method==="ww"||method==="driller"){
+    const pk=a=>Math.max(...a.filter(p=>p.circ!==2).map(p=>p.Pa));
+    const sv=method;const save=S;
+    const pd=pk(method==="driller"?S:buildDriller()),pw=pk(method==="ww"?S:buildWW());
+    const sd=Math.max(...(method==="driller"?S:buildDriller()).map(p=>p.Psh)),sw=Math.max(...(method==="ww"?S:buildWW()).map(p=>p.Psh));
+    if(method==="ww"){e+=`<h3>Programme de décroissance de Pt <span class="ar">جدول تناقص الضغط</span></h3><table><tr><th>Coups</th><th style="text-align:right">Pt (bar)</th></tr>`;
+      for(let k=0;k<=10;k++)e+=`<tr><td class="mono">${f0(K.Si*k/10)}</td><td class="n">${f1(K.PR1-(K.PR1-K.PRr)*k/10)}</td></tr>`;e+=`</table><div class="f" style="margin-top:6px">ΔP par palier = (PR1 − PRr)/10 = ${f1((K.PR1-K.PRr)/10)} bar tous les ${f0(K.Si/10)} coups</div>`;}
+    e+=`<h3 style="margin-top:14px">Pa max et P sabot max <span class="ar">أقصى ضغط</span></h3><table>
+      <tr><th></th><th style="text-align:right">Driller's</th><th style="text-align:right">W&amp;W</th></tr>
+      <tr><td>Pa max</td><td class="n">${f1(pd)} bar</td><td class="n">${f1(pw)} bar</td></tr>
+      <tr><td>P sabot max</td><td class="n ${sd>K.Pfrac?'warn':''}">${f1(sd)} bar</td><td class="n ${sw>K.Pfrac?'warn':''}">${f1(sw)} bar</td></tr>
+      <tr><td>P fracturation sabot</td><td class="n" colspan="2">${f1(K.Pfrac)} bar</td></tr></table>
+      <p class="f" style="margin-top:8px">Avec W&amp;W, la boue d2 sous le gaz réduit Pa max — à condition que d2 entre dans l'annulaire avant que le gaz ne soit près de la surface (garniture courte vs annulaire long).</p>
+      <p class="ar">في طريقة الانتظار والتثقيل يكون ضغط الحلقي الأقصى أقل، لأن الطين الثقيل يدخل تحت الغاز قبل وصوله إلى السطح.</p>`;
+  }else{
+    const cy=S[S.length-1].cyc;
+    e+=`<h3>Principe volumétrique <span class="ar">مبدأ الطريقة الحجمية</span></h3>
+    <p class="fr" style="font-size:14px;line-height:1.6">On remplace la pression hydrostatique perdue (boue purgée) par de la pression en surface : chaque ΔV purgé fait perdre Pw de hydrostatique, compensé en laissant Pa monter de Pw. BHP reste entre Pf + Ps et Pf + Ps + Pw (courbe violette).</p>
+    <p class="ar">كل حجم ΔV نصرّفه يُفقدنا Pw من الضغط الهيدروستاتيكي، فنعوّضه برفع Pa بمقدار Pw. يبقى ضغط القاع بين Pf + Ps و Pf + Ps + Pw.</p>
+    <table style="margin-top:8px"><tr><td>Cycles de purge simulés</td><td class="n">${cy}</td></tr><tr><td>Volume total purgé</td><td class="n">${f0(S[S.length-1].Vb)} l</td></tr><tr><td>Durée jusqu'au gaz en tête</td><td class="n">${f1(S[S.length-1].x)} h</td></tr><tr><td>Pa finale</td><td class="n">${f1(S[S.length-1].Pa)} bar</td></tr></table>`;
+  }
+  $("#extra").innerHTML=e;
+}
+
+function cmp(){
+  const rows=[["Circulations","2","1","0 (puits fermé)"],["Début du contrôle","Immédiat","Après alourdissement","Immédiat"],["Pression pilotée","Pt = PR1, puis Pa = Pt1, puis Pt = PRr","Pt selon programme, puis Pt = PRr","Pa par paliers de Pw"],["Pa max / P sabot","Plus élevées","Plus faibles","Contrôlées par cycles"],["Durée sous pression","Longue","Plus courte","Longue (migration)"],["Usage typique","Peu de baryte, gaz à évacuer vite, simplicité","Puits sensible à la fracturation","Pas de circulation possible"],["الملخص","دورتان، بسيطة وسريعة البدء","دورة واحدة، أقل ضغطاً على الكعب","بدون تدوير، تعويض الحجم بالضغط"]];
+  $("#cmp").innerHTML=`<tr><th></th><th>Driller's</th><th>W&amp;W</th><th>Volum.</th></tr>`+rows.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(c=>`<td style="font-size:12.5px${r[0]==='الملخص'?';font-family:Tajawal;direction:rtl':''}">${c}</td>`).join("")}</tr>`).join("");
+}
+
+/* ---------- UI ---------- */
+function form(){$("#form").innerHTML=FIELDS.map(([k,l])=>`<label>${l}<input type="number" step="any" id="in_${k}" value="${P[k]}"></label>`).join("");}
+$("#apply").onclick=()=>{for(const[k]of FIELDS){const v=parseFloat($("#in_"+k).value);if(isFinite(v)&&v>0)P[k]=v;}build();};
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");method=b.dataset.m;stop();build();});
+function stop(){playing=false;if(window.speechSynthesis&&!voiceOn)speechSynthesis.cancel();$("#play").textContent="▶ Lecture";}
+$("#play").onclick=()=>{if(playing)return stop();if(pos>=S.length-1)pos=0;playing=true;$("#play").textContent="⏸ Pause";last=performance.now();requestAnimationFrame(loop);};
+$("#reset").onclick=()=>{stop();pos=0;drawAll();};
+$("#scrub").oninput=e=>{stop();pos=e.target.value/1000*(S.length-1);drawAll();};
+function loop(t){if(!playing)return;const dt=(t-last)/1000;last=t;
+  if(speaking&&$("#vwait").checked){requestAnimationFrame(loop);return;}pos+=dt*(S.length/40)*parseFloat($("#speed").value);
+  if(pos>=S.length-1){pos=S.length-1;drawAll();return stop();}drawAll();requestAnimationFrame(loop);}
+/* ---------- Voix (Web Speech API, hors ligne si la voix est installée) ---------- */
+let voiceOn=false,speaking=false,lastKey=null;
+const clean=h=>h.replace(/<[^>]+>/g,"").replace(/&amp;/g,"et").replace(/×/g," fois ").replace(/Pt1/g,"P t 1").replace(/Pa1/g,"P a 1").replace(/\bPt\b/g,"P t").replace(/\bPa\b/g,"P a").replace(/d2/g,"d 2").replace(/d1/g,"d 1").replace(/ΔV/g,"delta V");
+function pickVoice(lang){const v=speechSynthesis.getVoices();return v.find(x=>x.lang.toLowerCase().startsWith(lang))||null;}
+function utter(text,lang){const u=new SpeechSynthesisUtterance(text);u.lang=lang==="ar"?"ar-SA":"fr-FR";const v=pickVoice(lang);if(v)u.voice=v;u.rate=lang==="ar"?0.95:1;return u;}
+function speak(t){if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const m=$("#vlang").value,q=[];
+  if(m!=="ar")q.push(utter(t[0]+". "+clean(t[1]),"fr"));
+  if(m!=="fr")q.push(utter(clean(t[2]),"ar"));
+  if(!q.length)return;speaking=true;q[q.length-1].onend=q[q.length-1].onerror=()=>{speaking=false;};q.forEach(u=>speechSynthesis.speak(u));}
+$("#voice").onclick=()=>{if(!("speechSynthesis"in window)){$("#voice").textContent="Voix : ouvrir dans Chrome";$("#phase").insertAdjacentHTML("afterbegin","<div class=\"ar\" style=\"color:#fbbf24;margin-bottom:8px\">الصوت غير مدعوم في هذا العارض. افتحي التطبيق في متصفح Chrome ليعمل الصوت.</div>");return;}
+  voiceOn=!voiceOn;$("#voice").textContent=voiceOn?"🔊 Voix on":"🔇 Voix off";
+  if(voiceOn){speechSynthesis.getVoices();speak(txt(S[Math.round(pos)]));}else{speechSynthesis.cancel();speaking=false;}};
+$("#repeat").onclick=()=>{if("speechSynthesis"in window)speak(txt(S[Math.round(pos)]));};
+if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=()=>{};
+window.addEventListener("resize",()=>drawAll());
+form();cmp();build();
+</script>
+</body>
+</html>
